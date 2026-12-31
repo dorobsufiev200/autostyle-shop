@@ -6,6 +6,7 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>AUTOSTYLE — Atelier of Automotive Objects</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #070709;
@@ -18,6 +19,7 @@
       --gold-dim: rgba(255, 215, 0, 0.16);
       --line: rgba(247, 244, 238, 0.1);
       --radius: 20px;
+      --danger: #e5484d;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -170,6 +172,13 @@
     @keyframes shine { 0%, 60% { left: -120%; } 100% { left: 160%; } }
     .pill-btn:active, .gold-btn:active { transform: scale(0.95); }
 
+    .danger-btn {
+      background: var(--danger); color: #fff; border: 2px solid #050506;
+      padding: 7px 12px; border-radius: 999px; font-weight: 700; font-size: 11px;
+      cursor: pointer; transition: opacity .2s ease;
+    }
+    .danger-btn:hover { opacity: 0.85; }
+
     .icon-btn {
       width: 38px; height: 38px; border-radius: 999px;
       background: var(--gold); color: #050506;
@@ -240,7 +249,7 @@
 
     .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
     .section-head h2 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -0.7px; font-weight: 600; }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .chip {
       background: var(--elev); color: var(--muted); border: 1px solid var(--line);
       padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
@@ -268,6 +277,7 @@
       background: rgba(8,8,10,0.72); border: 1px solid var(--line);
       color: var(--text); font-size: 11px; padding: 5px 10px; border-radius: 999px;
     }
+    .del-wrap { position: absolute; top: 10px; right: 10px; }
     .p-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .p-title { font-size: 17px; font-weight: 600; }
     .p-desc { color: var(--muted); font-size: 13.5px; }
@@ -275,11 +285,11 @@
     .p-price { font-size: 19px; font-weight: 700; color: var(--gold); }
 
     .panel { background: rgba(17, 18, 22, 0.88); border: 1px solid var(--line); border-radius: 22px; padding: 24px; }
-    input, textarea {
+    input, textarea, select {
       width: 100%; background: var(--bg); color: var(--text);
       border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; font-size: 14px;
     }
-    input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold); }
 
     .drawer {
       position: fixed; inset: 0; z-index: 80;
@@ -303,8 +313,34 @@
     }
     .status { color: var(--gold); font-size: 13px; min-height: 18px; }
 
+    /* Модалка админки */
+    .modal {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: min(100%, 420px); background: var(--elev);
+      border: 1px solid var(--line); border-radius: 22px; padding: 24px;
+      display: grid; gap: 14px;
+    }
+    .admin-bar {
+      display: none; background: rgba(255, 215, 0, 0.12);
+      border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 14px;
+      padding: 10px 14px; margin-bottom: 16px;
+      align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      font-size: 13px;
+    }
+    .admin-bar.active { display: flex; }
+
     footer { border-top: 1px solid var(--line); padding: 28px 18px; color: var(--muted); font-size: 13px; }
-    .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .admin-link {
+      background: transparent; border: 1px solid var(--line); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    }
+    .admin-link:hover { color: var(--gold); border-color: var(--gold); }
   </style>
 </head>
 <body>
@@ -361,6 +397,14 @@
   </div>
 
   <main>
+    <div class="admin-bar" id="adminBar">
+      <span>Режим админа: <strong id="adminEmail" style="color:var(--gold)"></strong></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="pill-btn" id="openAddModal">+ Добавить товар</button>
+        <button class="danger-btn" id="logoutBtn">Выйти</button>
+      </div>
+    </div>
+
     <section class="page active" id="page-home">
       <div class="hero">
         <div class="kicker stagger d1">Atelier · Automotive Objects</div>
@@ -447,14 +491,60 @@
     </div>
   </div>
 
+  <!-- Окно входа админа -->
+  <div class="modal" id="loginModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Вход в админ-панель</h3>
+        <button class="qty-btn" id="closeLogin">✕</button>
+      </div>
+      <form id="loginForm" style="display:grid;gap:12px">
+        <input type="email" id="aEmail" placeholder="Email админа" required />
+        <input type="password" id="aPass" placeholder="Пароль" required />
+        <button class="gold-btn" type="submit">Войти</button>
+        <div class="status" id="loginMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Окно добавления товара -->
+  <div class="modal" id="addModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Новый товар</h3>
+        <button class="qty-btn" id="closeAdd">✕</button>
+      </div>
+      <form id="addForm" style="display:grid;gap:10px">
+        <input type="text" id="pName" placeholder="Название товара" required />
+        <input type="number" id="pPrice" placeholder="Цена (₽)" required min="1" />
+        <select id="pCat">
+          <option value="mount">Крепления</option>
+          <option value="power">Питание</option>
+          <option value="cabin">Салон</option>
+        </select>
+        <input type="text" id="pTag" placeholder="Метка (напр. Хит, Новинка)" value="Новинка" />
+        <textarea id="pDesc" rows="2" placeholder="Короткое описание" required></textarea>
+        <button class="gold-btn" type="submit">Сохранить в базу</button>
+        <div class="status" id="addMsg"></div>
+      </form>
+    </div>
+  </div>
+
   <footer>
     <div class="footer-inner">
       <span>AUTOSTYLE · Все права защищены</span>
-      <span>Многостраничный магазин · Адаптив для смартфонов</span>
+      <button class="admin-link" id="openAdminBtn" type="button">Админ</button>
     </div>
   </footer>
 
   <script>
+    // === ПОДКЛЮЧЕНИЕ SUPABASE ===
+    const SUPABASE_URL = 'https://ymyftojfbcswxfjowmjs.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_l-ARKbgqb_8CbLF3GCQ4Bw_M8ZWhUaV';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let isAdmin = false;
+
     const preloader = document.getElementById("preloader");
     function hidePreloader() { preloader.classList.add("hide"); }
     document.getElementById("skipIntro").addEventListener("click", hidePreloader);
@@ -466,18 +556,19 @@
       cabin: '<rect x="12" y="20" width="40" height="28" rx="6"/><path d="M12 30h40M26 20v28"/>'
     };
 
-    const products = [
+    const fallbackProducts = [
       { id: 1, cat: "mount", tag: "Хит", name: "MagSafe Mount Pro", price: 1490, desc: "Фрезерованный алюминий, усиленный магнит, шарнир 360°." },
       { id: 2, cat: "power", tag: "65W", name: "GaN Charger Dual", price: 1890, desc: "USB-C + USB-A, термоконтроль, подсветка разъёмов." },
       { id: 3, cat: "cabin", tag: "Премиум", name: "Trunk Organizer Slate", price: 2390, desc: "Жёсткие перегородки, алькантара-отделка, липучки." },
       { id: 4, cat: "cabin", tag: "Новинка", name: "Air Vac Mini", price: 2990, desc: "Бесщёточный мотор, тихий ход, USB-C зарядка." }
     ];
 
+    let products = [...fallbackProducts];
     let cart = [];
     try { cart = JSON.parse(localStorage.getItem("autostyle_cart") || "[]"); } catch { cart = []; }
     let activeCat = "all";
 
-    const esc = (s) => String(s).replace(/[&<>"']/g, m => ({
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({
       "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
     }[m]));
 
@@ -513,18 +604,26 @@
     });
 
     function cardHTML(p) {
+      const cat = p.cat || "mount";
+      const tag = p.tag || "Товар";
+      const desc = p.desc || p.description || "";
+      const price = Number(p.price) || 0;
+      const delBtn = isAdmin
+        ? `<div class="del-wrap"><button class="danger-btn" onclick="deleteProduct('${esc(p.id)}')">Удалить</button></div>`
+        : "";
       return `
         <article class="product">
           <div class="thumb">
-            <span class="tag">${esc(p.tag)}</span>
-            <svg viewBox="0 0 64 64">${icons[p.cat] || icons.mount}</svg>
+            <span class="tag">${esc(tag)}</span>
+            ${delBtn}
+            <svg viewBox="0 0 64 64">${icons[cat] || icons.mount}</svg>
           </div>
           <div class="p-body">
             <div class="p-title">${esc(p.name)}</div>
-            <div class="p-desc">${esc(p.desc)}</div>
+            <div class="p-desc">${esc(desc)}</div>
             <div class="p-foot">
-              <span class="p-price">${p.price.toLocaleString("ru-RU")} ₽</span>
-              <button class="pill-btn" onclick="addToCart(${p.id})">В корзину</button>
+              <span class="p-price">${price.toLocaleString("ru-RU")} ₽</span>
+              <button class="pill-btn" onclick="addToCart('${esc(p.id)}')">В корзину</button>
             </div>
           </div>
         </article>
@@ -533,9 +632,30 @@
 
     function renderCatalog() {
       document.getElementById("featuredGrid").innerHTML = products.slice(0, 3).map(cardHTML).join("");
-      const list = activeCat === "all" ? products : products.filter(p => p.cat === activeCat);
+      const list = activeCat === "all" ? products : products.filter(p => (p.cat || "mount") === activeCat);
       document.getElementById("catalogGrid").innerHTML = list.map(cardHTML).join("");
       observeCards();
+    }
+
+    async function loadProducts() {
+      const { data, error } = await db.from("products").select("*").order("id", { ascending: false });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        products = data;
+      } else {
+        products = [...fallbackProducts];
+      }
+      renderCatalog();
+    }
+
+    async function deleteProduct(id) {
+      if (!isAdmin) return;
+      if (!confirm("Удалить этот товар?")) return;
+      const { error } = await db.from("products").delete().eq("id", id);
+      if (error) {
+        alert("Ошибка удаления: " + error.message);
+        return;
+      }
+      await loadProducts();
     }
 
     document.querySelectorAll(".chip").forEach(btn => {
@@ -552,20 +672,20 @@
     }
 
     function addToCart(id) {
-      const p = products.find(x => x.id === id);
+      const p = products.find(x => String(x.id) === String(id));
       if (!p) return;
-      const found = cart.find(x => x.id === id);
+      const found = cart.find(x => String(x.id) === String(id));
       if (found) found.qty += 1;
-      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      else cart.push({ id: p.id, name: p.name, price: Number(p.price) || 0, qty: 1 });
       saveCart();
       document.getElementById("cartDrawer").classList.add("open");
     }
 
     function changeQty(id, delta) {
-      const item = cart.find(x => x.id === id);
+      const item = cart.find(x => String(x.id) === String(id));
       if (!item) return;
       item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+      if (item.qty <= 0) cart = cart.filter(x => String(x.id) !== String(id));
       saveCart();
     }
 
@@ -586,13 +706,77 @@
             <div style="color:var(--muted);font-size:13px">${(i.price * i.qty).toLocaleString("ru-RU")} ₽</div>
           </div>
           <div class="qty-box">
-            <button class="qty-btn" onclick="changeQty(${i.id}, -1)">−</button>
+            <button class="qty-btn" onclick="changeQty('${esc(i.id)}', -1)">−</button>
             <span>${i.qty}</span>
-            <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
+            <button class="qty-btn" onclick="changeQty('${esc(i.id)}', 1)">+</button>
           </div>
         </div>
       `).join("");
     }
+
+    // === АВТОРИЗАЦИЯ И АДМИН-ПАНЕЛЬ ===
+    const loginModal = document.getElementById("loginModal");
+    const addModal = document.getElementById("addModal");
+    const adminBar = document.getElementById("adminBar");
+
+    function setAdminUI(user) {
+      isAdmin = Boolean(user);
+      adminBar.classList.toggle("active", isAdmin);
+      document.getElementById("adminEmail").textContent = user ? user.email : "";
+      renderCatalog();
+    }
+
+    document.getElementById("openAdminBtn").onclick = () => {
+      if (isAdmin) addModal.classList.add("open");
+      else loginModal.classList.add("open");
+    };
+    document.getElementById("closeLogin").onclick = () => loginModal.classList.remove("open");
+    document.getElementById("openAddModal").onclick = () => addModal.classList.add("open");
+    document.getElementById("closeAdd").onclick = () => addModal.classList.remove("open");
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("aEmail").value.trim();
+      const password = document.getElementById("aPass").value;
+      const msg = document.getElementById("loginMsg");
+      msg.textContent = "Вход...";
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.textContent = "Ошибка: " + error.message;
+        return;
+      }
+      msg.textContent = "";
+      loginModal.classList.remove("open");
+      setAdminUI(data.user);
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      await db.auth.signOut();
+      setAdminUI(null);
+    };
+
+    document.getElementById("addForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("addMsg");
+      msg.textContent = "Сохранение...";
+      const newItem = {
+        name: document.getElementById("pName").value.trim(),
+        price: Number(document.getElementById("pPrice").value),
+        cat: document.getElementById("pCat").value,
+        tag: document.getElementById("pTag").value.trim() || "Новинка",
+        desc: document.getElementById("pDesc").value.trim()
+      };
+      const { error } = await db.from("products").insert([newItem]);
+      if (error) {
+        msg.textContent = "Ошибка: " + error.message;
+        return;
+      }
+      msg.textContent = "Товар добавлен!";
+      e.target.reset();
+      addModal.classList.remove("open");
+      msg.textContent = "";
+      await loadProducts();
+    };
 
     const menu = document.getElementById("mobileMenu");
     document.getElementById("openMenu").onclick = () => menu.classList.add("open");
@@ -615,8 +799,13 @@
       e.target.reset();
     };
 
-    renderCatalog();
-    renderCart();
+    // Старт приложения
+    (async () => {
+      const { data: { session } } = await db.auth.getSession();
+      setAdminUI(session ? session.user : null);
+      await loadProducts();
+      renderCart();
+    })();
   </script>
 </body>
 </html>
