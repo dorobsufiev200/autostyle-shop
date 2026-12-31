@@ -5,275 +5,416 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>AutoStyle — Премиальные аксессуары для авто</title>
+  <title>AUTOSTYLE — Atelier of Automotive Objects</title>
   <style>
     :root {
-      --bg: #0b0b0c;
-      --surface: #141416;
-      --surface-hover: #1a1a1d;
-      --text: #f5f2eb;
-      --muted: #9c988f;
-      --gold: #c9a96e;
-      --gold-soft: rgba(201, 169, 110, 0.14);
-      --border: rgba(245, 242, 235, 0.09);
-      --radius: 14px;
+      --bg: #08080a;
+      --elev: #111216;
+      --elev-2: #17191f;
+      --text: #f7f4ee;
+      --muted: #9e9b93;
+      --gold: #d4b274;
+      --gold-dim: rgba(212, 178, 116, 0.16);
+      --line: rgba(247, 244, 238, 0.1);
+      --radius: 20px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(212, 178, 116, 0.14), transparent 60%),
+        radial-gradient(700px 420px at 10% 15%, rgba(255, 255, 255, 0.04), transparent 60%),
+        var(--bg);
       color: var(--text);
       line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 11, 12, 0.88);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(18px);
+      background: rgba(8, 8, 10, 0.78);
+      border-bottom: 1px solid var(--line);
     }
-    .logo {
-      font-weight: 700; font-size: 16px; letter-spacing: 3px; text-transform: uppercase;
+    .header-inner {
+      max-width: 1140px; margin: 0 auto; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .logo span { color: var(--gold); }
-    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; letter-spacing: 3.5px; font-size: 15px; text-transform: uppercase;
+    }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      border: 1px solid rgba(212, 178, 116, 0.45);
+      background: linear-gradient(145deg, rgba(212,178,116,0.22), transparent);
+      display: grid; place-items: center; color: var(--gold); font-size: 13px;
+    }
+    .desktop-nav { display: none; gap: 6px; }
     .nav-btn {
       background: transparent; color: var(--muted); border: 1px solid transparent;
-      padding: 6px 10px; border-radius: 999px; font-size: 12px; letter-spacing: 0.4px;
-      cursor: pointer; transition: all 0.2s ease;
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      transition: .2s ease;
     }
     .nav-btn.active, .nav-btn:hover {
-      color: var(--text); background: var(--surface); border-color: var(--border);
+      color: var(--text); background: var(--elev); border-color: var(--line);
     }
-    .cart-btn {
-      background: var(--gold-soft); color: var(--gold);
-      border: 1px solid rgba(201, 169, 110, 0.35);
-      padding: 7px 14px; border-radius: 999px;
-      font-weight: 600; font-size: 12px; letter-spacing: 0.4px; cursor: pointer;
-      transition: all 0.2s ease;
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--gold); color: #09090b; border: none;
+      padding: 9px 15px; border-radius: 999px; font-weight: 700; font-size: 12px;
+      letter-spacing: 0.4px; cursor: pointer; transition: transform .18s ease, opacity .18s ease;
     }
-    .cart-btn:hover { background: var(--gold); color: #0b0b0c; }
-    main { max-width: 1020px; margin: 0 auto; padding: 28px 16px 72px; }
-    .page { display: none; animation: fade .28s ease; }
+    .pill-btn:active { transform: scale(0.97); }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 999px;
+      background: var(--elev); color: var(--text); border: 1px solid var(--line);
+      display: grid; place-items: center; font-size: 16px; cursor: pointer;
+    }
+    @media (min-width: 820px) {
+      .desktop-nav { display: flex; }
+      .icon-btn.menu-toggle { display: none; }
+    }
+
+    /* Mobile Menu */
+    .mobile-menu {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(8, 8, 10, 0.94); backdrop-filter: blur(16px);
+      display: none; flex-direction: column; justify-content: center; gap: 14px; padding: 32px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-link {
+      background: transparent; border: none; color: var(--text);
+      font-size: 28px; font-weight: 500; text-align: left; padding: 8px 0; cursor: pointer;
+    }
+    .mobile-link.active { color: var(--gold); }
+
+    main { max-width: 1140px; margin: 0 auto; padding: 24px 18px 80px; }
+    .page { display: none; animation: reveal .35s cubic-bezier(.2,.8,.2,1); }
     .page.active { display: block; }
-    @keyframes fade {
-      from { opacity: 0; transform: translateY(8px); }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: none; }
     }
+
     .hero {
-      background: radial-gradient(circle at top right, rgba(201,169,110,0.12), transparent 55%),
-                  linear-gradient(160deg, #17171a 0%, #0f0f11 100%);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 40px 24px;
-      margin-bottom: 24px;
+      position: relative; overflow: hidden;
+      border-radius: 28px; border: 1px solid var(--line);
+      background:
+        linear-gradient(125deg, rgba(212,178,116,0.16) 0%, rgba(17,18,22,0.92) 48%, rgba(10,11,14,0.98) 100%);
+      padding: 44px 24px; margin-bottom: 28px;
     }
-    .eyebrow {
+    @media (min-width: 820px) { .hero { padding: 64px 52px; } }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
       font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
-      color: var(--gold); margin-bottom: 12px; display: block;
+      color: var(--gold); margin-bottom: 16px;
     }
     .hero h1 {
-      font-size: clamp(26px, 6vw, 40px);
-      font-weight: 500;
-      letter-spacing: -0.5px;
-      line-height: 1.18;
-      margin-bottom: 14px;
+      font-size: clamp(32px, 6.5vw, 58px);
+      line-height: 1.05; letter-spacing: -1.4px; font-weight: 600;
+      max-width: 16ch; margin-bottom: 18px;
     }
-    .hero p {
-      color: var(--muted); font-size: 15px; max-width: 560px; margin-bottom: 26px;
+    .hero p { color: var(--muted); max-width: 52ch; font-size: 15px; margin-bottom: 28px; }
+    .hero-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .ghost-btn {
+      background: rgba(255,255,255,0.03); color: var(--text);
+      border: 1px solid var(--line); padding: 12px 20px; border-radius: 12px;
+      font-size: 14px; cursor: pointer; transition: .2s ease;
     }
-    .section-title {
-      font-size: 22px; font-weight: 500; letter-spacing: -0.3px; margin-bottom: 18px;
+    .ghost-btn:hover { border-color: rgba(212,178,116,0.5); }
+    .gold-btn {
+      background: var(--gold); color: #09090b; border: none;
+      padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
     }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-bottom: 32px;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px 20px;
-      display: flex; flex-direction: column; gap: 10px;
-      transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+    .metric {
+      background: var(--elev); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px;
     }
-    .card:hover {
-      border-color: rgba(201, 169, 110, 0.35);
-      background: var(--surface-hover);
-      transform: translateY(-2px);
+    .metric b { display: block; font-size: 22px; color: var(--gold); margin-bottom: 4px; }
+    .metric span { color: var(--muted); font-size: 13px; }
+
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
+      gap: 14px; margin-bottom: 20px;
     }
-    .card strong { font-weight: 600; font-size: 16px; letter-spacing: 0.1px; }
-    .card .desc { color: var(--muted); font-size: 14px; }
-    .price {
-      font-size: 19px; font-weight: 600; color: var(--gold);
-      margin-top: auto; padding-top: 8px;
+    .section-head h2 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -0.7px; font-weight: 600; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      background: var(--elev); color: var(--muted); border: 1px solid var(--line);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
     }
-    .btn {
-      background: var(--gold); color: #0b0b0c; border: none;
-      padding: 12px 20px; border-radius: 10px;
-      font-weight: 600; font-size: 14px; letter-spacing: 0.3px;
-      cursor: pointer; transition: opacity 0.2s ease;
+    .chip.active { background: var(--gold-dim); color: var(--gold); border-color: rgba(212,178,116,0.45); }
+
+    .catalog-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 18px;
     }
-    .btn:hover { opacity: 0.9; }
-    .btn-outline {
-      background: transparent; color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 10px; font-size: 13px; cursor: pointer;
+    .product {
+      background: var(--elev); border: 1px solid var(--line); border-radius: 22px;
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform .25s ease, border-color .25s ease;
     }
-    .drawer {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(4px);
-      display: none; justify-content: flex-end; z-index: 50;
+    .product:hover { transform: translateY(-4px); border-color: rgba(212,178,116,0.42); }
+    .thumb {
+      height: 170px; position: relative; overflow: hidden;
+      background: radial-gradient(circle at 30% 25%, rgba(212,178,116,0.22), transparent 60%), var(--elev-2);
+      display: grid; place-items: center; border-bottom: 1px solid var(--line);
     }
-    .drawer.open { display: flex; }
-    .drawer-box {
-      width: min(100%, 400px); background: var(--surface);
-      border-left: 1px solid var(--border);
-      height: 100%; padding: 24px 20px;
-      display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+    .thumb svg { width: 92px; height: 92px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .tag {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(8,8,10,0.72); border: 1px solid var(--line);
+      color: var(--text); font-size: 11px; padding: 5px 10px; border-radius: 999px;
     }
-    .item-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    .p-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .p-title { font-size: 17px; font-weight: 600; }
+    .p-desc { color: var(--muted); font-size: 13.5px; }
+    .p-foot {
+      margin-top: auto; padding-top: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
+    .p-price { font-size: 19px; font-weight: 700; color: var(--gold); }
+
+    .panel {
+      background: var(--elev); border: 1px solid var(--line); border-radius: 22px; padding: 24px;
+    }
+    .panel + .panel { margin-top: 16px; }
     input, textarea {
       width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; font-size: 14px; outline: none;
-      transition: border-color 0.2s ease;
+      border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; font-size: 14px;
     }
-    input:focus, textarea:focus { border-color: var(--gold); }
-    .msg { color: var(--gold); font-size: 13px; margin-top: 6px; }
+    input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+
+    /* Drawer */
+    .drawer {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
+      display: none; justify-content: flex-end;
+    }
+    .drawer.open { display: flex; }
+    .drawer-panel {
+      width: min(100%, 420px); height: 100%; background: var(--elev);
+      border-left: 1px solid var(--line); padding: 24px 20px;
+      display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--line);
+    }
+    .qty-box { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 9px; background: var(--bg);
+      color: var(--text); border: 1px solid var(--line); cursor: pointer;
+    }
+    .status { color: var(--gold); font-size: 13px; min-height: 18px; }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 28px 18px;
+      color: var(--muted); font-size: 13px;
+    }
+    .footer-inner {
+      max-width: 1140px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo">AUTO<span>STYLE</span></div>
-    <nav>
-      <button class="nav-btn active" data-page="home">Главная</button>
-      <button class="nav-btn" data-page="shop">Каталог</button>
-      <button class="nav-btn" data-page="about">О бренде</button>
-      <button class="nav-btn" data-page="faq">Сервис</button>
-      <button class="nav-btn" data-page="contacts">Контакты</button>
-    </nav>
-    <button class="cart-btn" id="openCart">Корзина · <span id="cartCount">0</span></button>
+    <div class="header-inner">
+      <div class="brand" onclick="goPage('home')" style="cursor:pointer">
+        <div class="brand-mark">A</div>
+        <span>AUTOSTYLE</span>
+      </div>
+      <nav class="desktop-nav">
+        <button class="nav-btn active" data-page="home">Главная</button>
+        <button class="nav-btn" data-page="shop">Каталог</button>
+        <button class="nav-btn" data-page="about">О бренде</button>
+        <button class="nav-btn" data-page="faq">Сервис</button>
+        <button class="nav-btn" data-page="contacts">Контакты</button>
+      </nav>
+      <div class="header-actions">
+        <button class="pill-btn" id="openCart">Корзина · <span id="cartCount">0</span></button>
+        <button class="icon-btn menu-toggle" id="openMenu" aria-label="Меню">☰</button>
+      </div>
+    </div>
   </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="icon-btn" id="closeMenu" style="align-self:flex-end">✕</button>
+    <button class="mobile-link active" data-page="home">Главная</button>
+    <button class="mobile-link" data-page="shop">Каталог</button>
+    <button class="mobile-link" data-page="about">О бренде</button>
+    <button class="mobile-link" data-page="faq">Сервис</button>
+    <button class="mobile-link" data-page="contacts">Контакты</button>
+  </div>
 
   <main>
     <section class="page active" id="page-home">
       <div class="hero">
-        <span class="eyebrow">Коллекция для салона и дороги</span>
-        <h1>Эстетика и комфорт в каждой детали автомобиля</h1>
-        <p>Лаконичные держатели, быстрые зарядки и премиальные органайзеры, созданные для безупречного порядка в салоне.</p>
-        <button class="btn" onclick="goPage('shop')">Смотреть каталог</button>
-      </div>
-      <div class="grid">
-        <div class="card">
-          <strong>Точный подбор</strong>
-          <span class="desc">Подбираем аксессуары под интерьер и разъёмы вашего автомобиля.</span>
-        </div>
-        <div class="card">
-          <strong>Контроль качества</strong>
-          <span class="desc">Проверка каждого заказа перед отправкой и честная гарантия.</span>
-        </div>
-        <div class="card">
-          <strong>Безопасная покупка</strong>
-          <span class="desc">Работает по защищённому протоколу HTTPS на любом смартфоне.</span>
+        <div class="kicker">Atelier · Automotive Objects</div>
+        <h1>Безупречный порядок в каждом километре</h1>
+        <p>Инженерные аксессуары с матовым металлом, быстрой зарядкой и точной посадкой под современные интерьеры.</p>
+        <div class="hero-row">
+          <button class="gold-btn" onclick="goPage('shop')">Открыть каталог</button>
+          <button class="ghost-btn" onclick="goPage('about')">Философия бренда</button>
         </div>
       </div>
+
+      <div class="metrics">
+        <div class="metric"><b>24 мес.</b><span>Гарантия на электронику и фурнитуру</span></div>
+        <div class="metric"><b>65W GaN</b><span>Безопасная зарядка без перегрева</span></div>
+        <div class="metric"><b>HTTPS + WAF</b><span>Защищённый контур и готовность к CDN</span></div>
+      </div>
+
+      <div class="section-head">
+        <h2>Избранное</h2>
+        <button class="ghost-btn" onclick="goPage('shop')">Все товары →</button>
+      </div>
+      <div class="catalog-grid" id="featuredGrid"></div>
     </section>
 
     <section class="page" id="page-shop">
-      <h2 class="section-title">Каталог аксессуаров</h2>
-      <div class="grid" id="catalog"></div>
+      <div class="section-head">
+        <h2>Каталог</h2>
+        <div class="filters" id="filters">
+          <button class="chip active" data-cat="all">Все</button>
+          <button class="chip" data-cat="mount">Крепления</button>
+          <button class="chip" data-cat="power">Питание</button>
+          <button class="chip" data-cat="cabin">Салон</button>
+        </div>
+      </div>
+      <div class="catalog-grid" id="catalogGrid"></div>
     </section>
 
     <section class="page" id="page-about">
-      <div class="card">
-        <h2 class="section-title">О бренде AutoStyle</h2>
-        <p class="desc">Мы отбираем автоаксессуары с упором на строгий дизайн, долговечные материалы и ежедневное удобство без визуального шума.</p>
+      <div class="panel">
+        <div class="kicker">О бренде</div>
+        <h2 style="font-size:28px;margin-bottom:10px">AUTOSTYLE</h2>
+        <p style="color:var(--muted);max-width:64ch">Мы создаём аксессуары, которые не спорят с архитектурой автомобиля. Анодированный алюминий, плотный текстиль и выверенная эргономика.</p>
       </div>
     </section>
 
     <section class="page" id="page-faq">
-      <div class="card">
-        <h2 class="section-title">Полезная информация</h2>
-        <p class="desc"><strong style="color:var(--text)">Как выбрать зарядку?</strong> Для быстрой зарядки современных смартфонов выбирайте адаптеры от 30W с защитой от перегрева.</p>
-        <p class="desc"><strong style="color:var(--text)">Оплата и доставка:</strong> Оформите заказ в корзине — менеджер подтвердит наличие и отправит удобную ссылку на оплату.</p>
+      <div class="panel">
+        <h2 style="font-size:24px;margin-bottom:14px">Сервис и ответы</h2>
+        <p style="color:var(--muted);margin-bottom:10px"><strong style="color:var(--text)">Оплата:</strong> На этапе запуска заказ формируется в корзине с проверкой суммы, затем подключается платёжный шлюз.</p>
+        <p style="color:var(--muted)"><strong style="color:var(--text)">Доставка:</strong> Отправка по России и СНГ, проверка комплектации перед выдачей.</p>
       </div>
     </section>
 
     <section class="page" id="page-contacts">
-      <div class="card">
-        <h2 class="section-title">Контакты</h2>
-        <p class="desc">Телефон / мессенджер: +7 (900) 000-00-00 · Почта: support@autostyle.example</p>
-        <form id="contactForm" style="display:grid;gap:12px;margin-top:10px">
+      <div class="panel">
+        <h2 style="font-size:24px;margin-bottom:8px">Контакты</h2>
+        <p style="color:var(--muted);margin-bottom:16px">Консьерж-поддержка: +7 (900) 000-00-00 · concierge@autostyle.example</p>
+        <form id="contactForm" style="display:grid;gap:12px;max-width:560px">
           <input type="text" id="cName" placeholder="Ваше имя" required maxlength="80" />
-          <textarea id="cText" rows="3" placeholder="Ваш вопрос по товару или подбору" required maxlength="500"></textarea>
-          <button class="btn" type="submit">Отправить вопрос</button>
-          <div class="msg" id="cMsg"></div>
+          <textarea id="cText" rows="3" placeholder="Ваш вопрос или модель автомобиля" required maxlength="500"></textarea>
+          <button class="gold-btn" type="submit">Отправить запрос</button>
+          <div class="status" id="cMsg"></div>
         </form>
       </div>
     </section>
   </main>
 
   <div class="drawer" id="cartDrawer">
-    <div class="drawer-box">
+    <div class="drawer-panel">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <h3 style="font-weight:500">Ваш заказ</h3>
-        <button class="btn-outline" id="closeCart">Закрыть</button>
+        <h3 style="font-size:20px">Корзина</h3>
+        <button class="qty-btn" id="closeCart">✕</button>
       </div>
-      <div id="cartItems"></div>
-      <div style="font-weight:600;font-size:18px;display:flex;justify-content:space-between;padding-top:6px">
+      <div id="cartList"></div>
+      <div style="display:flex;justify-content:space-between;font-size:19px;font-weight:700">
         <span>Итого</span>
         <span style="color:var(--gold)"><span id="cartTotal">0</span> ₽</span>
       </div>
       <form id="orderForm" style="display:grid;gap:12px">
-        <input type="text" id="oPhone" placeholder="Телефон для связи" required maxlength="40" />
-        <button class="btn" type="submit">Оформить заказ</button>
-        <div class="msg" id="oMsg"></div>
+        <input type="text" id="oPhone" placeholder="Телефон или @username" required maxlength="60" />
+        <button class="gold-btn" type="submit">Оформить заказ</button>
+        <div class="status" id="oMsg"></div>
       </form>
     </div>
   </div>
 
+  <footer>
+    <div class="footer-inner">
+      <span>AUTOSTYLE · Все права защищены</span>
+      <span>Многостраничный магазин · Адаптив для смартфонов</span>
+    </div>
+  </footer>
+
   <script>
+    const icons = {
+      mount: '<circle cx="32" cy="32" r="18"/><circle cx="32" cy="32" r="6"/><path d="M32 50v10"/>',
+      power: '<rect x="18" y="14" width="28" height="36" rx="6"/><path d="M27 26h10M32 34v8"/>',
+      cabin: '<rect x="12" y="20" width="40" height="28" rx="6"/><path d="M12 30h40M26 20v28"/>'
+    };
+
     const products = [
-      { id: 1, name: "MagSafe держатель на дефлектор", price: 1490, desc: "Надёжный магнит, металлический корпус, поворот на 360°." },
-      { id: 2, name: "Автозарядка USB-C 65W", price: 1890, desc: "Минималистичный корпус, быстрая зарядка смартфона и планшета." },
-      { id: 3, name: "Органайзер в багажник", price: 2390, desc: "Складная конструкция, плотный текстиль, фиксация от скольжения." },
-      { id: 4, name: "Беспроводной пылесос для авто", price: 2990, desc: "Компактный размер, высокая тяга, насадки для труднодоступных мест." }
+      { id: 1, cat: "mount", tag: "Хит", name: "MagSafe Mount Pro", price: 1490, desc: "Фрезерованный алюминий, усиленный магнит, шарнир 360°." },
+      { id: 2, cat: "power", tag: "65W", name: "GaN Charger Dual", price: 1890, desc: "USB-C + USB-A, термоконтроль, подсветка разъёмов." },
+      { id: 3, cat: "cabin", tag: "Премиум", name: "Trunk Organizer Slate", price: 2390, desc: "Жёсткие перегородки, алькантара-отделка, липучки." },
+      { id: 4, cat: "cabin", tag: "Новинка", name: "Air Vac Mini", price: 2990, desc: "Бесщёточный мотор, тихий ход, USB-C зарядка." }
     ];
 
     let cart = [];
     try { cart = JSON.parse(localStorage.getItem("autostyle_cart") || "[]"); } catch { cart = []; }
+    let activeCat = "all";
 
-    const escapeText = (str) => String(str).replace(/[&<>"']/g, m => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    const esc = (s) => String(s).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
     }[m]));
 
     function goPage(name) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === name));
       document.getElementById("page-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn, .mobile-link").forEach(el => {
+        el.classList.toggle("active", el.dataset.page === name);
+      });
+      document.getElementById("mobileMenu").classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => goPage(btn.dataset.page));
+    document.querySelectorAll("[data-page]").forEach(el => {
+      el.addEventListener("click", () => goPage(el.dataset.page));
     });
 
-    function renderCatalog() {
-      const el = document.getElementById("catalog");
-      el.innerHTML = products.map(p => `
-        <div class="card">
-          <strong>${escapeText(p.name)}</strong>
-          <span class="desc">${escapeText(p.desc)}</span>
-          <div class="price">${p.price.toLocaleString("ru-RU")} ₽</div>
-          <button class="btn" onclick="addToCart(${p.id})">В корзину</button>
-        </div>
-      `).join("");
+    function cardHTML(p) {
+      return `
+        <article class="product">
+          <div class="thumb">
+            <span class="tag">${esc(p.tag)}</span>
+            <svg viewBox="0 0 64 64">${icons[p.cat] || icons.mount}</svg>
+          </div>
+          <div class="p-body">
+            <div class="p-title">${esc(p.name)}</div>
+            <div class="p-desc">${esc(p.desc)}</div>
+            <div class="p-foot">
+              <span class="p-price">${p.price.toLocaleString("ru-RU")} ₽</span>
+              <button class="pill-btn" onclick="addToCart(${p.id})">В корзину</button>
+            </div>
+          </div>
+        </article>
+      `;
     }
+
+    function renderCatalog() {
+      document.getElementById("featuredGrid").innerHTML = products.slice(0, 3).map(cardHTML).join("");
+      const list = activeCat === "all" ? products : products.filter(p => p.cat === activeCat);
+      document.getElementById("catalogGrid").innerHTML = list.map(cardHTML).join("");
+    }
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+        renderCatalog();
+      });
+    });
 
     function saveCart() {
       try { localStorage.setItem("autostyle_cart", JSON.stringify(cart)); } catch {}
@@ -281,47 +422,51 @@
     }
 
     function addToCart(id) {
-      const prod = products.find(p => p.id === id);
-      if (!prod) return;
-      const found = cart.find(i => i.id === id);
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const found = cart.find(x => x.id === id);
       if (found) found.qty += 1;
-      else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
       saveCart();
+      document.getElementById("cartDrawer").classList.add("open");
     }
 
     function changeQty(id, delta) {
-      const item = cart.find(i => i.id === id);
+      const item = cart.find(x => x.id === id);
       if (!item) return;
       item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
       saveCart();
     }
 
     function renderCart() {
-      const wrap = document.getElementById("cartItems");
       const count = cart.reduce((s, i) => s + i.qty, 0);
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
       document.getElementById("cartCount").textContent = count;
       document.getElementById("cartTotal").textContent = total.toLocaleString("ru-RU");
-
+      const wrap = document.getElementById("cartList");
       if (!cart.length) {
-        wrap.innerHTML = '<p class="desc">Корзина пока пуста.</p>';
+        wrap.innerHTML = '<p style="color:var(--muted)">Корзина пуста.</p>';
         return;
       }
       wrap.innerHTML = cart.map(i => `
-        <div class="item-row">
+        <div class="cart-item">
           <div>
-            <div style="font-size:14px"><strong>${escapeText(i.name)}</strong></div>
-            <div class="desc" style="font-size:13px">${(i.price * i.qty).toLocaleString("ru-RU")} ₽</div>
+            <div style="font-weight:600">${esc(i.name)}</div>
+            <div style="color:var(--muted);font-size:13px">${(i.price * i.qty).toLocaleString("ru-RU")} ₽</div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center">
-            <button class="btn-outline" onclick="changeQty(${i.id}, -1)">−</button>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQty(${i.id}, -1)">−</button>
             <span>${i.qty}</span>
-            <button class="btn-outline" onclick="changeQty(${i.id}, 1)">+</button>
+            <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
           </div>
         </div>
       `).join("");
     }
+
+    const menu = document.getElementById("mobileMenu");
+    document.getElementById("openMenu").onclick = () => menu.classList.add("open");
+    document.getElementById("closeMenu").onclick = () => menu.classList.remove("open");
 
     const drawer = document.getElementById("cartDrawer");
     document.getElementById("openCart").onclick = () => drawer.classList.add("open");
@@ -331,12 +476,12 @@
     document.getElementById("orderForm").onsubmit = (e) => {
       e.preventDefault();
       if (!cart.length) return;
-      document.getElementById("oMsg").textContent = "Заявка принята. На следующем шаге подключим отправку в Telegram.";
+      document.getElementById("oMsg").textContent = "Заявка зафиксирована. Подключим оплату и уведомления следующим шагом.";
     };
 
     document.getElementById("contactForm").onsubmit = (e) => {
       e.preventDefault();
-      document.getElementById("cMsg").textContent = "Сообщение проверено и готово к отправке.";
+      document.getElementById("cMsg").textContent = "Запрос проверен и готов к отправке.";
       e.target.reset();
     };
 
