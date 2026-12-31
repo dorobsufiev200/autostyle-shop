@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>AutoStyle — Аксессуары для авто</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181c23;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #ff5a1f;
+      --border: #2a303c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .logo { font-weight: 800; font-size: 18px; letter-spacing: 0.4px; }
+    .logo span { color: var(--accent); }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 7px 11px; border-radius: 10px; font-size: 13px; cursor: pointer;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      color: var(--text); background: var(--card); border-color: var(--border);
+    }
+    .cart-btn {
+      background: var(--accent); color: #fff; border: none;
+      padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 20px 16px 64px; }
+    .page { display: none; animation: fade .2s ease; }
+    .page.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .hero {
+      background: linear-gradient(135deg, #1d222c, #12151b);
+      border: 1px solid var(--border); border-radius: 18px; padding: 24px 20px; margin-bottom: 20px;
+    }
+    .hero h1 { font-size: 28px; margin-bottom: 10px; }
+    .hero p { color: var(--muted); margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .price { font-size: 18px; font-weight: 800; color: var(--accent); }
+    .btn {
+      background: var(--accent); color: #fff; border: none;
+      padding: 11px 14px; border-radius: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-outline {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 12px; font-weight: 600; cursor: pointer;
+    }
+    .drawer {
+      position: fixed; inset: 0; background: rgba(0,0,0,.65);
+      display: none; justify-content: flex-end; z-index: 50;
+    }
+    .drawer.open { display: flex; }
+    .drawer-box {
+      width: min(100%, 400px); background: var(--card); height: 100%;
+      padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+    }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    input, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+    }
+    .msg { color: #5ce19e; font-size: 14px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">AUTO<span>STYLE</span></div>
+    <nav>
+      <button class="nav-btn active" data-page="home">Главная</button>
+      <button class="nav-btn" data-page="shop">Магазин</button>
+      <button class="nav-btn" data-page="about">О нас</button>
+      <button class="nav-btn" data-page="faq">Полезное</button>
+      <button class="nav-btn" data-page="contacts">Контакты</button>
+    </nav>
+    <button class="cart-btn" id="openCart">Корзина (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <main>
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <h1>Аксессуары для авто с доставкой</h1>
+        <p>Надёжные коврики, держатели, зарядки и свет для салона. Многостраничный магазин с корзиной и адаптацией под смартфон.</p>
+        <button class="btn" onclick="goPage('shop')">Перейти в каталог</button>
+      </div>
+      <div class="grid">
+        <div class="card"><strong>Подбор под модель</strong><span style="color:var(--muted)">Поможем выбрать аксессуар под ваш салон и разъёмы.</span></div>
+        <div class="card"><strong>Гарантия качества</strong><span style="color:var(--muted)">Проверка перед отправкой и понятный возврат.</span></div>
+        <div class="card"><strong>Защищённый контур</strong><span style="color:var(--muted)">Готов к подключению SSL и CDN/WAF защиты.</span></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-shop">
+      <h2 style="margin-bottom:14px">Каталог товаров</h2>
+      <div class="grid" id="catalog"></div>
+    </section>
+
+    <section class="page" id="page-about">
+      <div class="card">
+        <h2>О магазине AutoStyle</h2>
+        <p style="color:var(--muted)">Мы собираем практичные автоаксессуары: от магнитных держателей до быстрых зарядок и органайзеров в багажник.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-faq">
+      <div class="card">
+        <h2>Полезные советы и FAQ</h2>
+        <p style="color:var(--muted)"><strong>Как выбрать зарядку?</strong> Смотрите на мощность от 30W для быстрой зарядки смартфона и наличие защиты от перегрева.</p>
+        <p style="color:var(--muted)"><strong>Оплата:</strong> На следующем этапе подключим платёжный шлюз (например, ЮKassa/СБП) и уведомления о заказе.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-contacts">
+      <div class="card">
+        <h2>Контакты</h2>
+        <p style="color:var(--muted)">Телефон / мессенджер: +7 (900) 000-00-00 · Почта: support@autostyle.example</p>
+        <form id="contactForm" style="display:grid;gap:10px;margin-top:8px">
+          <input type="text" id="cName" placeholder="Ваше имя" required maxlength="80" />
+          <textarea id="cText" rows="3" placeholder="Ваш вопрос по товару" required maxlength="500"></textarea>
+          <button class="btn" type="submit">Отправить вопрос</button>
+          <div class="msg" id="cMsg"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer" id="cartDrawer">
+    <div class="drawer-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Корзина</h3>
+        <button class="btn-outline" id="closeCart">Закрыть</button>
+      </div>
+      <div id="cartItems"></div>
+      <div style="font-weight:800;font-size:17px">Итого: <span id="cartTotal">0</span> ₽</div>
+      <form id="orderForm" style="display:grid;gap:10px">
+        <input type="text" id="oPhone" placeholder="Телефон для связи" required maxlength="40" />
+        <button class="btn" type="submit">Оформить заказ (шаг оплаты подключим)</button>
+        <div class="msg" id="oMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "MagSafe держатель на дефлектор", price: 1490, desc: "Надёжный магнит, поворот на 360°." },
+      { id: 2, name: "Автозарядка USB-C 65W", price: 1890, desc: "Быстрая зарядка смартфона и планшета." },
+      { id: 3, name: "Органайзер в багажник", price: 2390, desc: "Складной корпус, липучки от скольжения." },
+      { id: 4, name: "Беспроводной пылесос для авто", price: 2990, desc: "Компактный, с насадками для щелей." }
+    ];
+
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem("autostyle_cart") || "[]"); } catch { cart = []; }
+
+    const escapeText = (str) => String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    function goPage(name) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+      document.getElementById("page-" + name).classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => goPage(btn.dataset.page));
+    });
+
+    function renderCatalog() {
+      const el = document.getElementById("catalog");
+      el.innerHTML = products.map(p => `
+        <div class="card">
+          <strong>${escapeText(p.name)}</strong>
+          <span style="color:var(--muted)">${escapeText(p.desc)}</span>
+          <div class="price">${p.price.toLocaleString("ru-RU")} ₽</div>
+          <button class="btn" onclick="addToCart(${p.id})">В корзину</button>
+        </div>
+      `).join("");
+    }
+
+    function saveCart() {
+      try { localStorage.setItem("autostyle_cart", JSON.stringify(cart)); } catch {}
+      renderCart();
+    }
+
+    function addToCart(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const found = cart.find(i => i.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      saveCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      saveCart();
+    }
+
+    function renderCart() {
+      const wrap = document.getElementById("cartItems");
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = total.toLocaleString("ru-RU");
+
+      if (!cart.length) {
+        wrap.innerHTML = '<p style="color:var(--muted)">Корзина пока пуста.</p>';
+        return;
+      }
+      wrap.innerHTML = cart.map(i => `
+        <div class="item-row">
+          <div>
+            <div><strong>${escapeText(i.name)}</strong></div>
+            <div style="color:var(--muted);font-size:13px">${(i.price * i.qty).toLocaleString("ru-RU")} ₽</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button class="btn-outline" onclick="changeQty(${i.id}, -1)">-</button>
+            <span>${i.qty}</span>
+            <button class="btn-outline" onclick="changeQty(${i.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const drawer = document.getElementById("cartDrawer");
+    document.getElementById("openCart").onclick = () => drawer.classList.add("open");
+    document.getElementById("closeCart").onclick = () => drawer.classList.remove("open");
+    drawer.onclick = (e) => { if (e.target === drawer) drawer.classList.remove("open"); };
+
+    document.getElementById("orderForm").onsubmit = (e) => {
+      e.preventDefault();
+      if (!cart.length) return;
+      document.getElementById("oMsg").textContent = "Заявка сохранена локально. На следующем этапе подключим оплату.";
+    };
+
+    document.getElementById("contactForm").onsubmit = (e) => {
+      e.preventDefault();
+      document.getElementById("cMsg").textContent = "Сообщение проверено и готово к отправке (подключим форму на следующем шаге).";
+      e.target.reset();
+    };
+
+    renderCatalog();
+    renderCart();
+  </script>
+</body>
+</html>
