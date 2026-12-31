@@ -31,7 +31,6 @@
       min-height: 100vh;
     }
 
-    /* Заставка */
     .preloader {
       position: fixed; inset: 0; z-index: 200;
       background: radial-gradient(circle at 50% 35%, rgba(255, 215, 0, 0.18), transparent 58%), #060608;
@@ -85,7 +84,6 @@
     .nav-btn.active, .nav-btn:hover { color: var(--gold); }
     .header-actions { display: flex; align-items: center; gap: 8px; }
 
-    /* Чёрные кнопки и рамки */
     .pill-btn, .gold-btn, .ghost-btn {
       background: #050506; color: var(--text);
       border: 2px solid #050506;
@@ -255,7 +253,7 @@
   </header>
 
   <div class="mobile-menu" id="mobileMenu">
-    <button class="icon-btn" id="closeMenu" style="align-self:flex-end">✕</button>
+    <button class="icon-btn" id="closeMenu" style="align-self:flex-end" aria-label="Закрыть меню">✕</button>
     <button class="mobile-link active" data-page="home">Главная</button>
     <button class="mobile-link" data-page="shop">Каталог</button>
     <button class="mobile-link" data-page="about">О бренде</button>
@@ -290,7 +288,7 @@
       </div>
 
       <div class="section-head">
-        <h2>Избранное</h2>
+        <h2>Новинки</h2>
         <button class="ghost-btn" onclick="goPage('shop')">Все товары →</button>
       </div>
       <div class="catalog-grid" id="featuredGrid"></div>
@@ -343,7 +341,7 @@
     <div class="drawer-panel">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3 style="font-size:20px">Корзина</h3>
-        <button class="qty-btn" id="closeCart">✕</button>
+        <button class="qty-btn" id="closeCart" aria-label="Закрыть корзину">✕</button>
       </div>
       <div id="cartList"></div>
       <div style="display:flex;justify-content:space-between;font-size:19px;font-weight:700">
@@ -362,7 +360,7 @@
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3>Вход в админ-панель</h3>
-        <button class="qty-btn" id="closeLogin">✕</button>
+        <button class="qty-btn" id="closeLogin" aria-label="Закрыть окно входа">✕</button>
       </div>
       <form id="loginForm" style="display:grid;gap:12px">
         <input type="email" id="aEmail" placeholder="Email админа" required />
@@ -377,18 +375,18 @@
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3>Новый товар</h3>
-        <button class="qty-btn" id="closeAdd">✕</button>
+        <button class="qty-btn" id="closeAdd" aria-label="Закрыть окно добавления">✕</button>
       </div>
       <form id="addForm" style="display:grid;gap:10px">
-        <input type="text" id="pName" placeholder="Название товара" required />
-        <input type="number" id="pPrice" placeholder="Цена (₽)" required min="1" />
+        <input type="text" id="pName" placeholder="Название товара" required maxlength="120" />
+        <input type="number" id="pPrice" placeholder="Цена (₽)" required min="1" step="1" />
         <select id="pCat">
           <option value="mount">Крепления</option>
           <option value="power">Питание</option>
           <option value="cabin">Салон</option>
         </select>
-        <input type="text" id="pTag" placeholder="Метка (напр. Хит, Новинка)" value="Новинка" />
-        <textarea id="pDesc" rows="2" placeholder="Короткое описание" required></textarea>
+        <input type="text" id="pTag" placeholder="Метка (напр. Хит, Новинка)" value="Новинка" maxlength="40" />
+        <textarea id="pDesc" rows="2" placeholder="Короткое описание" required maxlength="300"></textarea>
         <button class="gold-btn" type="submit">Сохранить в базу</button>
         <div class="status" id="addMsg"></div>
       </form>
@@ -445,7 +443,7 @@
       const desc = p.desc || p.description || "";
       const price = Number(p.price) || 0;
       const delBtn = isAdmin
-        ? `<div class="del-wrap"><button class="danger-btn" onclick="deleteProduct('${esc(p.id)}')">Удалить</button></div>`
+        ? `<div class="del-wrap"><button class="danger-btn" data-del="${esc(p.id)}">Удалить</button></div>`
         : "";
       return `
         <article class="product">
@@ -459,7 +457,7 @@
             <div class="p-desc">${esc(desc)}</div>
             <div class="p-foot">
               <span class="p-price">${price.toLocaleString("ru-RU")} ₽</span>
-              <button class="pill-btn" onclick="addToCart('${esc(p.id)}')">В корзину</button>
+              <button class="pill-btn" data-add="${esc(p.id)}">В корзину</button>
             </div>
           </div>
         </article>
@@ -467,15 +465,21 @@
     }
 
     function renderCatalog() {
-      document.getElementById("featuredGrid").innerHTML = products.slice(0, 3).map(cardHTML).join("") || "<p style='color:var(--muted)'>Товаров пока нет.</p>";
-      const list = activeCat === "all" ? products : products.filter(p => (p.cat || "mount") === activeCat);
-      document.getElementById("catalogGrid").innerHTML = list.map(cardHTML).join("") || "<p style='color:var(--muted)'>В этой категории пусто.</p>";
+      document.getElementById("featuredGrid").innerHTML =
+        products.slice(0, 3).map(cardHTML).join("") ||
+        "<p style='color:var(--muted)'>Товаров пока нет.</p>";
+      const list = activeCat === "all"
+        ? products
+        : products.filter(p => (p.cat || "mount") === activeCat);
+      document.getElementById("catalogGrid").innerHTML =
+        list.map(cardHTML).join("") ||
+        "<p style='color:var(--muted)'>В этой категории пусто.</p>";
     }
 
     async function loadProducts() {
       const { data, error } = await db.from("products").select("*").order("id", { ascending: false });
       if (error) {
-        alert("Ошибка загрузки товаров: " + error.message);
+        console.error("loadProducts:", error);
         products = [];
       } else {
         products = Array.isArray(data) ? data : [];
@@ -504,6 +508,21 @@
       }
       await loadProducts();
     }
+
+    // Делегирование кликов по карточкам: удаление и добавление в корзину
+    document.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-del]");
+      if (delBtn) {
+        e.preventDefault();
+        deleteProduct(delBtn.dataset.del);
+        return;
+      }
+      const addBtn = e.target.closest("[data-add]");
+      if (addBtn) {
+        e.preventDefault();
+        addToCart(addBtn.dataset.add);
+      }
+    });
 
     document.querySelectorAll(".chip").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -553,13 +572,20 @@
             <div style="color:var(--muted);font-size:13px">${(i.price * i.qty).toLocaleString("ru-RU")} ₽</div>
           </div>
           <div class="qty-box">
-            <button class="qty-btn" onclick="changeQty('${esc(i.id)}', -1)">−</button>
+            <button class="qty-btn" data-qty="${esc(i.id)}" data-delta="-1">−</button>
             <span>${i.qty}</span>
-            <button class="qty-btn" onclick="changeQty('${esc(i.id)}', 1)">+</button>
+            <button class="qty-btn" data-qty="${esc(i.id)}" data-delta="1">+</button>
           </div>
         </div>
       `).join("");
     }
+
+    document.addEventListener("click", (e) => {
+      const q = e.target.closest("[data-qty]");
+      if (!q) return;
+      e.preventDefault();
+      changeQty(q.dataset.qty, Number(q.dataset.delta));
+    });
 
     const loginModal = document.getElementById("loginModal");
     const addModal = document.getElementById("addModal");
@@ -626,14 +652,46 @@
     document.getElementById("closeCart").onclick = () => drawer.classList.remove("open");
     drawer.onclick = (e) => { if (e.target === drawer) drawer.classList.remove("open"); };
 
-    document.getElementById("orderForm").onsubmit = (e) => {
+    // Оформление заказа: реальная запись в таблицу orders
+    document.getElementById("orderForm").onsubmit = async (e) => {
       e.preventDefault();
-      if (!cart.length) return;
-      document.getElementById("oMsg").textContent = "Заявка зафиксирована.";
+      const msg = document.getElementById("oMsg");
+      if (!cart.length) { msg.textContent = "Корзина пуста."; return; }
+      const contact = document.getElementById("oPhone").value.trim();
+      if (!contact) { msg.textContent = "Укажите контакт."; return; }
+      msg.textContent = "Отправка...";
+      const payload = {
+        contact,
+        items: cart.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+        total: cart.reduce((s, i) => s + i.price * i.qty, 0)
+      };
+      const { error } = await db.from("orders").insert([payload]);
+      if (error) {
+        console.error("order insert:", error);
+        msg.textContent = "Ошибка: " + error.message;
+        return;
+      }
+      msg.textContent = "Заказ принят. Мы свяжемся с вами.";
+      cart = [];
+      saveCart();
+      document.getElementById("oPhone").value = "";
     };
-    document.getElementById("contactForm").onsubmit = (e) => {
+
+    // Контактная форма: реальная запись в таблицу leads
+    document.getElementById("contactForm").onsubmit = async (e) => {
       e.preventDefault();
-      document.getElementById("cMsg").textContent = "Запрос проверен и готов к отправке.";
+      const msg = document.getElementById("cMsg");
+      const name = document.getElementById("cName").value.trim();
+      const text = document.getElementById("cText").value.trim();
+      if (!name || !text) { msg.textContent = "Заполните поля."; return; }
+      msg.textContent = "Отправка...";
+      const { error } = await db.from("leads").insert([{ name, text }]);
+      if (error) {
+        console.error("lead insert:", error);
+        msg.textContent = "Ошибка: " + error.message;
+        return;
+      }
+      msg.textContent = "Запрос отправлен. Ответим в ближайшее время.";
       e.target.reset();
     };
 
