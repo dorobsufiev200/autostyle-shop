@@ -515,4 +515,183 @@
         <span style="color:var(--gold)"><span id="cartTotal">0</span> ₽</span>
       </div>
       <form id="orderForm" style="display:grid;gap:12px">
-        <input type="text" id="oPhone" placeholder="Телефон или @username" required maxlength="6
+        <input type="text" id="oPhone" placeholder="Телефон или @username" required maxlength="60" />
+        <button class="gold-btn" type="submit">Оформить заказ</button>
+        <div class="status" id="oMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <span>AUTOSTYLE · Все права защищены</span>
+      <span>Многостраничный магазин · Адаптив для смартфонов</span>
+    </div>
+  </footer>
+
+  <script>
+    const preloader = document.getElementById("preloader");
+    function hidePreloader() { preloader.classList.add("hide"); }
+    document.getElementById("skipIntro").addEventListener("click", hidePreloader);
+    setTimeout(hidePreloader, 3100);
+
+    const icons = {
+      mount: '<circle cx="32" cy="32" r="18"/><circle cx="32" cy="32" r="6"/><path d="M32 50v10"/>',
+      power: '<rect x="18" y="14" width="28" height="36" rx="6"/><path d="M27 26h10M32 34v8"/>',
+      cabin: '<rect x="12" y="20" width="40" height="28" rx="6"/><path d="M12 30h40M26 20v28"/>'
+    };
+
+    const products = [
+      { id: 1, cat: "mount", tag: "Хит", name: "MagSafe Mount Pro", price: 1490, desc: "Фрезерованный алюминий, усиленный магнит, шарнир 360°." },
+      { id: 2, cat: "power", tag: "65W", name: "GaN Charger Dual", price: 1890, desc: "USB-C + USB-A, термоконтроль, подсветка разъёмов." },
+      { id: 3, cat: "cabin", tag: "Премиум", name: "Trunk Organizer Slate", price: 2390, desc: "Жёсткие перегородки, алькантара-отделка, липучки." },
+      { id: 4, cat: "cabin", tag: "Новинка", name: "Air Vac Mini", price: 2990, desc: "Бесщёточный мотор, тихий ход, USB-C зарядка." }
+    ];
+
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem("autostyle_cart") || "[]"); } catch { cart = []; }
+    let activeCat = "all";
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[m]));
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, idx) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add("visible"), idx * 90);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    function observeCards() {
+      document.querySelectorAll(".product").forEach(el => {
+        el.classList.remove("visible");
+        observer.observe(el);
+      });
+    }
+
+    function goPage(name) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn, .mobile-link").forEach(el => {
+        el.classList.toggle("active", el.dataset.page === name);
+      });
+      document.getElementById("mobileMenu").classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(observeCards, 60);
+    }
+
+    document.querySelectorAll("[data-page]").forEach(el => {
+      el.addEventListener("click", () => goPage(el.dataset.page));
+    });
+
+    function cardHTML(p) {
+      return `
+        <article class="product">
+          <div class="thumb">
+            <span class="tag">${esc(p.tag)}</span>
+            <svg viewBox="0 0 64 64">${icons[p.cat] || icons.mount}</svg>
+          </div>
+          <div class="p-body">
+            <div class="p-title">${esc(p.name)}</div>
+            <div class="p-desc">${esc(p.desc)}</div>
+            <div class="p-foot">
+              <span class="p-price">${p.price.toLocaleString("ru-RU")} ₽</span>
+              <button class="pill-btn" onclick="addToCart(${p.id})">В корзину</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCatalog() {
+      document.getElementById("featuredGrid").innerHTML = products.slice(0, 3).map(cardHTML).join("");
+      const list = activeCat === "all" ? products : products.filter(p => p.cat === activeCat);
+      document.getElementById("catalogGrid").innerHTML = list.map(cardHTML).join("");
+      observeCards();
+    }
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+        renderCatalog();
+      });
+    });
+
+    function saveCart() {
+      try { localStorage.setItem("autostyle_cart", JSON.stringify(cart)); } catch {}
+      renderCart();
+    }
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const found = cart.find(x => x.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      saveCart();
+      document.getElementById("cartDrawer").classList.add("open");
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(x => x.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+      saveCart();
+    }
+
+    function renderCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = total.toLocaleString("ru-RU");
+      const wrap = document.getElementById("cartList");
+      if (!cart.length) {
+        wrap.innerHTML = '<p style="color:var(--muted)">Корзина пуста.</p>';
+        return;
+      }
+      wrap.innerHTML = cart.map(i => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:600">${esc(i.name)}</div>
+            <div style="color:var(--muted);font-size:13px">${(i.price * i.qty).toLocaleString("ru-RU")} ₽</div>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQty(${i.id}, -1)">−</button>
+            <span>${i.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const menu = document.getElementById("mobileMenu");
+    document.getElementById("openMenu").onclick = () => menu.classList.add("open");
+    document.getElementById("closeMenu").onclick = () => menu.classList.remove("open");
+
+    const drawer = document.getElementById("cartDrawer");
+    document.getElementById("openCart").onclick = () => drawer.classList.add("open");
+    document.getElementById("closeCart").onclick = () => drawer.classList.remove("open");
+    drawer.onclick = (e) => { if (e.target === drawer) drawer.classList.remove("open"); };
+
+    document.getElementById("orderForm").onsubmit = (e) => {
+      e.preventDefault();
+      if (!cart.length) return;
+      document.getElementById("oMsg").textContent = "Заявка зафиксирована. Подключим оплату и уведомления следующим шагом.";
+    };
+
+    document.getElementById("contactForm").onsubmit = (e) => {
+      e.preventDefault();
+      document.getElementById("cMsg").textContent = "Запрос проверен и готов к отправке.";
+      e.target.reset();
+    };
+
+    renderCatalog();
+    renderCart();
+  </script>
+</body>
+</html>
