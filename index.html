@@ -8,7 +8,7 @@
   <title>AUTOSTYLE — Atelier of Automotive Objects</title>
   <style>
     :root {
-      --bg: #08080a;
+      --bg: #070709;
       --elev: #111216;
       --elev-2: #17191f;
       --text: #f7f4ee;
@@ -22,18 +22,127 @@
     html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(900px 500px at 85% -10%, rgba(212, 178, 116, 0.14), transparent 60%),
-        radial-gradient(700px 420px at 10% 15%, rgba(255, 255, 255, 0.04), transparent 60%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       line-height: 1.55;
       overflow-x: hidden;
+      min-height: 100vh;
     }
+
+    /* Экран приветствия (заставка) */
+    .preloader {
+      position: fixed; inset: 0; z-index: 200;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(212, 178, 116, 0.2), transparent 58%),
+        #060608;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; padding: 28px; text-align: center;
+      transition: transform 0.8s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.65s ease;
+    }
+    .preloader.hide {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .art-box {
+      width: min(320px, 82vw);
+      padding: 22px;
+      border-radius: 26px;
+      border: 1px solid rgba(212, 178, 116, 0.35);
+      background: linear-gradient(160deg, rgba(23, 25, 31, 0.95), rgba(10, 11, 14, 0.98));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: artPop 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .art-box svg {
+      width: 100%; height: auto; display: block;
+    }
+    .art-stroke {
+      stroke: var(--gold);
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawLine 1.7s ease forwards;
+    }
+    .art-stroke-soft {
+      stroke: rgba(247, 244, 238, 0.55);
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      animation: drawLine 1.9s 0.25s ease forwards;
+    }
+    .art-label {
+      margin-top: 10px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      animation: fadeText 0.7s 0.7s ease forwards;
+    }
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes artPop {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .welcome-sub {
+      font-size: 13px; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--muted); opacity: 0;
+      animation: fadeText 0.7s 0.5s ease forwards;
+    }
+    .welcome-title {
+      font-size: clamp(24px, 6vw, 38px); font-weight: 600; letter-spacing: -0.6px;
+      opacity: 0; animation: fadeText 0.8s 0.75s ease forwards;
+    }
+    .welcome-title span { color: var(--gold); }
+    .loader-bar {
+      width: 190px; height: 2px; border-radius: 999px;
+      background: rgba(247, 244, 238, 0.12); overflow: hidden; margin-top: 4px;
+    }
+    .loader-bar i {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, transparent, var(--gold));
+      animation: loadFill 2.8s ease forwards;
+    }
+    .skip-btn {
+      margin-top: 8px; background: transparent; color: var(--muted);
+      border: 1px solid var(--line); padding: 8px 16px; border-radius: 999px;
+      font-size: 12px; cursor: pointer;
+    }
+    @keyframes loadFill { to { width: 100%; } }
+    @keyframes fadeText { to { opacity: 1; } }
+
+    /* Живой анимированный фон */
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.35;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 420px; height: 420px; background: #d4b274;
+      top: -120px; right: -80px;
+    }
+    .orb-2 {
+      width: 360px; height: 360px; background: #3b4252;
+      bottom: -100px; left: -100px;
+      animation-duration: 18s; animation-direction: alternate-reverse;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-40px, 50px) scale(1.12); }
+      100% { transform: translate(30px, -30px) scale(0.95); }
+    }
+
     header {
       position: sticky; top: 0; z-index: 40;
       backdrop-filter: blur(18px);
-      background: rgba(8, 8, 10, 0.78);
+      background: rgba(7, 7, 9, 0.78);
       border-bottom: 1px solid var(--line);
     }
     .header-inner {
@@ -43,68 +152,107 @@
     .brand {
       display: flex; align-items: center; gap: 10px;
       font-weight: 700; letter-spacing: 3.5px; font-size: 15px; text-transform: uppercase;
+      cursor: pointer;
     }
     .brand-mark {
       width: 28px; height: 28px; border-radius: 8px;
       border: 1px solid rgba(212, 178, 116, 0.45);
       background: linear-gradient(145deg, rgba(212,178,116,0.22), transparent);
       display: grid; place-items: center; color: var(--gold); font-size: 13px;
+      animation: pulseGlow 3.5s ease-in-out infinite;
     }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(212,178,116,0); }
+      50% { box-shadow: 0 0 18px rgba(212,178,116,0.38); }
+    }
+
     .desktop-nav { display: none; gap: 6px; }
     .nav-btn {
       background: transparent; color: var(--muted); border: 1px solid transparent;
       padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
-      transition: .2s ease;
+      transition: all .25s ease;
     }
     .nav-btn.active, .nav-btn:hover {
       color: var(--text); background: var(--elev); border-color: var(--line);
     }
     .header-actions { display: flex; align-items: center; gap: 8px; }
-    .pill-btn {
+
+    .pill-btn, .gold-btn {
+      position: relative; overflow: hidden;
       background: var(--gold); color: #09090b; border: none;
-      padding: 9px 15px; border-radius: 999px; font-weight: 700; font-size: 12px;
-      letter-spacing: 0.4px; cursor: pointer; transition: transform .18s ease, opacity .18s ease;
+      padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 12px;
+      letter-spacing: 0.4px; cursor: pointer;
+      transition: transform .18s ease, box-shadow .25s ease;
     }
-    .pill-btn:active { transform: scale(0.97); }
+    .gold-btn { padding: 13px 24px; border-radius: 12px; font-size: 14px; }
+    .pill-btn::after, .gold-btn::after {
+      content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.55), transparent);
+      transform: skewX(-20deg);
+      animation: shine 4.5s ease-in-out infinite;
+    }
+    @keyframes shine {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
+    }
+    .pill-btn:active, .gold-btn:active { transform: scale(0.95); }
+
     .icon-btn {
       width: 38px; height: 38px; border-radius: 999px;
       background: var(--elev); color: var(--text); border: 1px solid var(--line);
       display: grid; place-items: center; font-size: 16px; cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease;
     }
+    .icon-btn:active { transform: scale(0.92); }
+
     @media (min-width: 820px) {
       .desktop-nav { display: flex; }
       .icon-btn.menu-toggle { display: none; }
     }
 
-    /* Mobile Menu */
     .mobile-menu {
       position: fixed; inset: 0; z-index: 60;
-      background: rgba(8, 8, 10, 0.94); backdrop-filter: blur(16px);
-      display: none; flex-direction: column; justify-content: center; gap: 14px; padding: 32px;
+      background: rgba(7, 7, 9, 0.94); backdrop-filter: blur(18px);
+      display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 32px;
+      opacity: 0; pointer-events: none; transform: translateY(-20px);
+      transition: opacity .3s ease, transform .3s cubic-bezier(.2,.8,.2,1);
     }
-    .mobile-menu.open { display: flex; }
+    .mobile-menu.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
     .mobile-link {
       background: transparent; border: none; color: var(--text);
       font-size: 28px; font-weight: 500; text-align: left; padding: 8px 0; cursor: pointer;
+      transition: color .2s ease, transform .2s ease;
     }
-    .mobile-link.active { color: var(--gold); }
+    .mobile-link.active { color: var(--gold); transform: translateX(8px); }
 
     main { max-width: 1140px; margin: 0 auto; padding: 24px 18px 80px; }
-    .page { display: none; animation: reveal .35s cubic-bezier(.2,.8,.2,1); }
-    .page.active { display: block; }
-    @keyframes reveal {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: none; }
+    .page { display: none; }
+    .page.active { display: block; animation: pageIn .45s cubic-bezier(.2,.8,.2,1); }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .hero {
       position: relative; overflow: hidden;
       border-radius: 28px; border: 1px solid var(--line);
-      background:
-        linear-gradient(125deg, rgba(212,178,116,0.16) 0%, rgba(17,18,22,0.92) 48%, rgba(10,11,14,0.98) 100%);
+      background: linear-gradient(135deg, rgba(212,178,116,0.14), rgba(17,18,22,0.88) 55%);
       padding: 44px 24px; margin-bottom: 28px;
     }
     @media (min-width: 820px) { .hero { padding: 64px 52px; } }
+
+    .stagger {
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .65s cubic-bezier(.2,.8,.2,1) forwards;
+    }
+    .d1 { animation-delay: .08s; }
+    .d2 { animation-delay: .18s; }
+    .d3 { animation-delay: .28s; }
+    .d4 { animation-delay: .38s; }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .kicker {
       display: inline-flex; align-items: center; gap: 8px;
       font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
@@ -112,7 +260,7 @@
     }
     .hero h1 {
       font-size: clamp(32px, 6.5vw, 58px);
-      line-height: 1.05; letter-spacing: -1.4px; font-weight: 600;
+      line-height: 1.06; letter-spacing: -1.4px; font-weight: 600;
       max-width: 16ch; margin-bottom: 18px;
     }
     .hero p { color: var(--muted); max-width: 52ch; font-size: 15px; margin-bottom: 28px; }
@@ -120,22 +268,19 @@
     .ghost-btn {
       background: rgba(255,255,255,0.03); color: var(--text);
       border: 1px solid var(--line); padding: 12px 20px; border-radius: 12px;
-      font-size: 14px; cursor: pointer; transition: .2s ease;
+      font-size: 14px; cursor: pointer; transition: .25s ease;
     }
-    .ghost-btn:hover { border-color: rgba(212,178,116,0.5); }
-    .gold-btn {
-      background: var(--gold); color: #09090b; border: none;
-      padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
+    .ghost-btn:hover { border-color: rgba(212,178,116,0.5); transform: translateY(-2px); }
 
     .metrics {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px; margin-bottom: 32px;
     }
     .metric {
-      background: var(--elev); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 20px;
+      background: rgba(17, 18, 22, 0.85); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; transition: transform .25s ease, border-color .25s ease;
     }
+    .metric:hover { transform: translateY(-4px); border-color: rgba(212,178,116,0.4); }
     .metric b { display: block; font-size: 22px; color: var(--gold); margin-bottom: 4px; }
     .metric span { color: var(--muted); font-size: 13px; }
 
@@ -148,6 +293,7 @@
     .chip {
       background: var(--elev); color: var(--muted); border: 1px solid var(--line);
       padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      transition: all .22s ease;
     }
     .chip.active { background: var(--gold-dim); color: var(--gold); border-color: rgba(212,178,116,0.45); }
 
@@ -155,17 +301,26 @@
       display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 18px;
     }
     .product {
-      background: var(--elev); border: 1px solid var(--line); border-radius: 22px;
+      background: rgba(17, 18, 22, 0.88); border: 1px solid var(--line); border-radius: 22px;
       overflow: hidden; display: flex; flex-direction: column;
-      transition: transform .25s ease, border-color .25s ease;
+      opacity: 0; transform: translateY(26px);
+      transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1), border-color .25s ease;
     }
-    .product:hover { transform: translateY(-4px); border-color: rgba(212,178,116,0.42); }
+    .product.visible { opacity: 1; transform: translateY(0); }
+    .product:hover { transform: translateY(-6px); border-color: rgba(212,178,116,0.48); }
     .thumb {
       height: 170px; position: relative; overflow: hidden;
       background: radial-gradient(circle at 30% 25%, rgba(212,178,116,0.22), transparent 60%), var(--elev-2);
       display: grid; place-items: center; border-bottom: 1px solid var(--line);
     }
-    .thumb svg { width: 92px; height: 92px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .thumb svg {
+      width: 92px; height: 92px; stroke: var(--gold); fill: none; stroke-width: 1.5;
+      animation: hoverIcon 4s ease-in-out infinite;
+    }
+    @keyframes hoverIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
     .tag {
       position: absolute; top: 12px; left: 12px;
       background: rgba(8,8,10,0.72); border: 1px solid var(--line);
@@ -181,27 +336,30 @@
     .p-price { font-size: 19px; font-weight: 700; color: var(--gold); }
 
     .panel {
-      background: var(--elev); border: 1px solid var(--line); border-radius: 22px; padding: 24px;
+      background: rgba(17, 18, 22, 0.88); border: 1px solid var(--line); border-radius: 22px; padding: 24px;
     }
-    .panel + .panel { margin-top: 16px; }
     input, textarea {
       width: 100%; background: var(--bg); color: var(--text);
       border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; font-size: 14px;
+      transition: border-color .2s ease;
     }
     input:focus, textarea:focus { outline: none; border-color: var(--gold); }
 
-    /* Drawer */
     .drawer {
       position: fixed; inset: 0; z-index: 80;
-      background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
-      display: none; justify-content: flex-end;
+      background: rgba(0,0,0,0.68); backdrop-filter: blur(6px);
+      display: flex; justify-content: flex-end;
+      opacity: 0; pointer-events: none; transition: opacity .3s ease;
     }
-    .drawer.open { display: flex; }
+    .drawer.open { opacity: 1; pointer-events: auto; }
     .drawer-panel {
       width: min(100%, 420px); height: 100%; background: var(--elev);
       border-left: 1px solid var(--line); padding: 24px 20px;
       display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform .35s cubic-bezier(.2,.8,.2,1);
     }
+    .drawer.open .drawer-panel { transform: translateX(0); }
     .cart-item {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       padding-bottom: 12px; border-bottom: 1px solid var(--line);
@@ -224,9 +382,33 @@
   </style>
 </head>
 <body>
+  <!-- Заставка при входе -->
+  <div class="preloader" id="preloader">
+    <div class="welcome-sub">Atelier · Automotive Objects</div>
+    <div class="welcome-title">Добро пожаловать в <span>AUTOSTYLE</span></div>
+    <div class="art-box">
+      <svg viewBox="0 0 260 120" aria-label="Рисунок магазина автоаксессуаров">
+        <path class="art-stroke-soft" d="M22 96 H238" stroke-width="1.5" />
+        <path class="art-stroke" d="M44 82 L64 56 L112 46 L166 46 L204 62 L222 82 Z" stroke-width="2.2" />
+        <circle class="art-stroke" cx="82" cy="84" r="14" stroke-width="2.2" />
+        <circle class="art-stroke" cx="192" cy="84" r="14" stroke-width="2.2" />
+        <path class="art-stroke-soft" d="M120 20 H164 V40 H120 Z" stroke-width="1.6" />
+        <circle class="art-stroke" cx="142" cy="30" r="4" stroke-width="1.8" />
+      </svg>
+      <div class="art-label">AutoStyle Store · Accessories</div>
+    </div>
+    <div class="loader-bar"><i></i></div>
+    <button class="skip-btn" id="skipIntro" type="button">Войти сразу</button>
+  </div>
+
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
   <header>
     <div class="header-inner">
-      <div class="brand" onclick="goPage('home')" style="cursor:pointer">
+      <div class="brand" onclick="goPage('home')">
         <div class="brand-mark">A</div>
         <span>AUTOSTYLE</span>
       </div>
@@ -256,16 +438,16 @@
   <main>
     <section class="page active" id="page-home">
       <div class="hero">
-        <div class="kicker">Atelier · Automotive Objects</div>
-        <h1>Безупречный порядок в каждом километре</h1>
-        <p>Инженерные аксессуары с матовым металлом, быстрой зарядкой и точной посадкой под современные интерьеры.</p>
-        <div class="hero-row">
+        <div class="kicker stagger d1">Atelier · Automotive Objects</div>
+        <h1 class="stagger d2">Безупречный порядок в каждом километре</h1>
+        <p class="stagger d3">Инженерные аксессуары с матовым металлом, быстрой зарядкой и точной посадкой под современные интерьеры.</p>
+        <div class="hero-row stagger d4">
           <button class="gold-btn" onclick="goPage('shop')">Открыть каталог</button>
           <button class="ghost-btn" onclick="goPage('about')">Философия бренда</button>
         </div>
       </div>
 
-      <div class="metrics">
+      <div class="metrics stagger d4">
         <div class="metric"><b>24 мес.</b><span>Гарантия на электронику и фурнитуру</span></div>
         <div class="metric"><b>65W GaN</b><span>Безопасная зарядка без перегрева</span></div>
         <div class="metric"><b>HTTPS + WAF</b><span>Защищённый контур и готовность к CDN</span></div>
@@ -333,160 +515,4 @@
         <span style="color:var(--gold)"><span id="cartTotal">0</span> ₽</span>
       </div>
       <form id="orderForm" style="display:grid;gap:12px">
-        <input type="text" id="oPhone" placeholder="Телефон или @username" required maxlength="60" />
-        <button class="gold-btn" type="submit">Оформить заказ</button>
-        <div class="status" id="oMsg"></div>
-      </form>
-    </div>
-  </div>
-
-  <footer>
-    <div class="footer-inner">
-      <span>AUTOSTYLE · Все права защищены</span>
-      <span>Многостраничный магазин · Адаптив для смартфонов</span>
-    </div>
-  </footer>
-
-  <script>
-    const icons = {
-      mount: '<circle cx="32" cy="32" r="18"/><circle cx="32" cy="32" r="6"/><path d="M32 50v10"/>',
-      power: '<rect x="18" y="14" width="28" height="36" rx="6"/><path d="M27 26h10M32 34v8"/>',
-      cabin: '<rect x="12" y="20" width="40" height="28" rx="6"/><path d="M12 30h40M26 20v28"/>'
-    };
-
-    const products = [
-      { id: 1, cat: "mount", tag: "Хит", name: "MagSafe Mount Pro", price: 1490, desc: "Фрезерованный алюминий, усиленный магнит, шарнир 360°." },
-      { id: 2, cat: "power", tag: "65W", name: "GaN Charger Dual", price: 1890, desc: "USB-C + USB-A, термоконтроль, подсветка разъёмов." },
-      { id: 3, cat: "cabin", tag: "Премиум", name: "Trunk Organizer Slate", price: 2390, desc: "Жёсткие перегородки, алькантара-отделка, липучки." },
-      { id: 4, cat: "cabin", tag: "Новинка", name: "Air Vac Mini", price: 2990, desc: "Бесщёточный мотор, тихий ход, USB-C зарядка." }
-    ];
-
-    let cart = [];
-    try { cart = JSON.parse(localStorage.getItem("autostyle_cart") || "[]"); } catch { cart = []; }
-    let activeCat = "all";
-
-    const esc = (s) => String(s).replace(/[&<>"']/g, m => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    }[m]));
-
-    function goPage(name) {
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.getElementById("page-" + name).classList.add("active");
-      document.querySelectorAll(".nav-btn, .mobile-link").forEach(el => {
-        el.classList.toggle("active", el.dataset.page === name);
-      });
-      document.getElementById("mobileMenu").classList.remove("open");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    document.querySelectorAll("[data-page]").forEach(el => {
-      el.addEventListener("click", () => goPage(el.dataset.page));
-    });
-
-    function cardHTML(p) {
-      return `
-        <article class="product">
-          <div class="thumb">
-            <span class="tag">${esc(p.tag)}</span>
-            <svg viewBox="0 0 64 64">${icons[p.cat] || icons.mount}</svg>
-          </div>
-          <div class="p-body">
-            <div class="p-title">${esc(p.name)}</div>
-            <div class="p-desc">${esc(p.desc)}</div>
-            <div class="p-foot">
-              <span class="p-price">${p.price.toLocaleString("ru-RU")} ₽</span>
-              <button class="pill-btn" onclick="addToCart(${p.id})">В корзину</button>
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderCatalog() {
-      document.getElementById("featuredGrid").innerHTML = products.slice(0, 3).map(cardHTML).join("");
-      const list = activeCat === "all" ? products : products.filter(p => p.cat === activeCat);
-      document.getElementById("catalogGrid").innerHTML = list.map(cardHTML).join("");
-    }
-
-    document.querySelectorAll(".chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeCat = btn.dataset.cat;
-        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
-        renderCatalog();
-      });
-    });
-
-    function saveCart() {
-      try { localStorage.setItem("autostyle_cart", JSON.stringify(cart)); } catch {}
-      renderCart();
-    }
-
-    function addToCart(id) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      const found = cart.find(x => x.id === id);
-      if (found) found.qty += 1;
-      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
-      saveCart();
-      document.getElementById("cartDrawer").classList.add("open");
-    }
-
-    function changeQty(id, delta) {
-      const item = cart.find(x => x.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
-      saveCart();
-    }
-
-    function renderCart() {
-      const count = cart.reduce((s, i) => s + i.qty, 0);
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("cartCount").textContent = count;
-      document.getElementById("cartTotal").textContent = total.toLocaleString("ru-RU");
-      const wrap = document.getElementById("cartList");
-      if (!cart.length) {
-        wrap.innerHTML = '<p style="color:var(--muted)">Корзина пуста.</p>';
-        return;
-      }
-      wrap.innerHTML = cart.map(i => `
-        <div class="cart-item">
-          <div>
-            <div style="font-weight:600">${esc(i.name)}</div>
-            <div style="color:var(--muted);font-size:13px">${(i.price * i.qty).toLocaleString("ru-RU")} ₽</div>
-          </div>
-          <div class="qty-box">
-            <button class="qty-btn" onclick="changeQty(${i.id}, -1)">−</button>
-            <span>${i.qty}</span>
-            <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    const menu = document.getElementById("mobileMenu");
-    document.getElementById("openMenu").onclick = () => menu.classList.add("open");
-    document.getElementById("closeMenu").onclick = () => menu.classList.remove("open");
-
-    const drawer = document.getElementById("cartDrawer");
-    document.getElementById("openCart").onclick = () => drawer.classList.add("open");
-    document.getElementById("closeCart").onclick = () => drawer.classList.remove("open");
-    drawer.onclick = (e) => { if (e.target === drawer) drawer.classList.remove("open"); };
-
-    document.getElementById("orderForm").onsubmit = (e) => {
-      e.preventDefault();
-      if (!cart.length) return;
-      document.getElementById("oMsg").textContent = "Заявка зафиксирована. Подключим оплату и уведомления следующим шагом.";
-    };
-
-    document.getElementById("contactForm").onsubmit = (e) => {
-      e.preventDefault();
-      document.getElementById("cMsg").textContent = "Запрос проверен и готов к отправке.";
-      e.target.reset();
-    };
-
-    renderCatalog();
-    renderCart();
-  </script>
-</body>
-</html>
+        <input type="text" id="oPhone" placeholder="Телефон или @username" required maxlength="6
